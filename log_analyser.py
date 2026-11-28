@@ -14,6 +14,7 @@ FIREWALL_ACTIONS = ["ALLOWED", "BLOCKED"]
 AUTH_EVENTS = ["LOGIN_SUCCESS", "LOGIN_FAILED", "LOGOUT", "ACCOUNT_LOCKED"]
 
 
+# Splits "key=value" fields into a dictionary
 def parse_key_values(fields):
     pairs = {}
     for field in fields:
@@ -23,7 +24,7 @@ def parse_key_values(fields):
         pairs[key] = value
     return pairs
 
-
+# Reads one firewall line into a dictionary; raises ValueError if it's malformed
 def parse_firewall_line(line):
     parts = line.split()
     if len(parts) != 8:
@@ -60,6 +61,8 @@ def parse_auth_line(line):
     }
 
 
+# Reads a log file line by line; bad lines are collected, not fatal
+
 def load_log(path, parser):
     records = []
     rejected = []
@@ -87,6 +90,7 @@ def load_suspicious_ips(path):
         return set()
 
 
+# Counts ALLOWED/BLOCKED events and the most frequent sources and ports
 def analyse_firewall(records):
     actions = Counter(r["action"] for r in records)
     blocked = [r for r in records if r["action"] == "BLOCKED"]
@@ -99,6 +103,8 @@ def analyse_firewall(records):
         "top_blocked_ports": Counter(r["port"] for r in blocked).most_common(5),
     }
 
+
+# Counts logins and lockouts, and finds the most frequent failed-login sources and usernames
 
 def analyse_auth(records):
     events = Counter(r["event"] for r in records)
@@ -115,6 +121,8 @@ def analyse_auth(records):
     }
 
 
+# Counts blocked and failed events for each IP in suspicious_ips.txt
+
 def correlate(firewall_records, auth_records, suspicious_ips):
     rows = []
     for ip in sorted(suspicious_ips):
@@ -123,6 +131,8 @@ def correlate(firewall_records, auth_records, suspicious_ips):
         rows.append({"ip": ip, "blocked_events": blocked, "failed_logins": failed})
     return rows
 
+
+# Builds the text summary shown on screen and saved to summary.txt
 
 def build_report_text(fw, auth, rejected_fw, rejected_auth, correlation):
     lines = []
@@ -165,6 +175,8 @@ def build_report_text(fw, auth, rejected_fw, rejected_auth, correlation):
         lines.append("    line " + str(number) + ": " + reason + " | " + line)
     return "\n".join(lines)
 
+
+# Creates the output folder and saves summary.txt, suspicious_ips.csv and summary.json
 
 def write_outputs(report_text, fw, auth, rejected_fw, rejected_auth, correlation):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
