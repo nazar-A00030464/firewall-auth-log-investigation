@@ -1,7 +1,3 @@
-# COMP H2702 - Scenario A: Security Log Investigation
-# Parses firewall.log and authentication.log, summarises the activity,
-# checks results against suspicious_ips.txt, and saves TXT, CSV and JSON reports.
-# Run from the folder that contains the log files. Uses only the standard library.
 
 import csv
 import json
@@ -19,7 +15,6 @@ AUTH_EVENTS = ["LOGIN_SUCCESS", "LOGIN_FAILED", "LOGOUT", "ACCOUNT_LOCKED"]
 
 
 def parse_key_values(fields):
-    # Turns ["src=1.2.3.4", "port=22"] into {"src": "1.2.3.4", "port": "22"}
     pairs = {}
     for field in fields:
         if "=" not in field:
@@ -30,7 +25,6 @@ def parse_key_values(fields):
 
 
 def parse_firewall_line(line):
-    # Example: 2026-10-12 08:00:00 BLOCKED src=1.2.3.4 dst=10.0.0.12 proto=TCP port=22 bytes=0
     parts = line.split()
     if len(parts) != 8:
         raise ValueError("wrong number of fields")
@@ -49,7 +43,6 @@ def parse_firewall_line(line):
 
 
 def parse_auth_line(line):
-    # Example: 2026-10-12 08:10:37 LOGIN_SUCCESS user=carol src=1.2.3.4 host=vpn01 method=ssh_key
     parts = line.split()
     if len(parts) != 7:
         raise ValueError("wrong number of fields")
@@ -68,7 +61,6 @@ def parse_auth_line(line):
 
 
 def load_log(path, parser):
-    # Reads a log line by line. Returns (valid records, rejected lines).
     records = []
     rejected = []
     try:
@@ -87,7 +79,6 @@ def load_log(path, parser):
 
 
 def load_suspicious_ips(path):
-    # Reads one IP per line. Returns an empty set if the file is missing.
     try:
         with open(path, "r", encoding="utf-8") as handle:
             return set(line.strip() for line in handle if line.strip())
@@ -125,7 +116,6 @@ def analyse_auth(records):
 
 
 def correlate(firewall_records, auth_records, suspicious_ips):
-    # For each suspicious IP, count its blocked firewall events and failed logins
     rows = []
     for ip in sorted(suspicious_ips):
         blocked = sum(1 for r in firewall_records if r["src"] == ip and r["action"] == "BLOCKED")
