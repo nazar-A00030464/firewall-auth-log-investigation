@@ -25,11 +25,11 @@ Python 3. No third-party packages are needed.
 
 From the folder containing the files above:
 
-```bash
-python log_analyser.py
-```
 
-On Windows, if `python` is not recognised, use `py log_analyser.py`.
+python log_analyser.py
+
+
+On Windows, if python is not recognised, use py log_analyser.py.
 
 # Output
 
