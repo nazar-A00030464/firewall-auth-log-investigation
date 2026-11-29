@@ -211,7 +211,7 @@ def write_outputs(report_text, fw, auth, rejected_fw, rejected_auth, correlation
         handle.write(report_text + "\n")
 
     with open(os.path.join(OUTPUT_DIR, "suspicious_ips.csv"), "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["ip", "blocked_events", "failed_logins"])
+        writer = csv.DictWriter(handle, fieldnames=["ip", "blocked_events", "failed_logins", "activity"])
         writer.writeheader()
         writer.writerows(correlation)
 
