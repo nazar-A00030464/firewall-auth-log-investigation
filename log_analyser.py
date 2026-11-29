@@ -190,7 +190,12 @@ def build_report_text(fw, auth, rejected_fw, rejected_auth, correlation):
     lines.append("")
     lines.append("SUSPICIOUS IP CHECK (suspicious_ips.txt)")
     for row in correlation:
-        lines.append("  " + row["ip"] + ": blocked=" + str(row["blocked_events"]) + ", failed_logins=" + str(row["failed_logins"]))
+       lines.append(
+            "  " + row["ip"] +
+            ": blocked=" + str(row["blocked_events"]) +
+            ", failed_logins=" + str(row["failed_logins"]) +
+            ", activity=" + row["activity"]
+)
     lines.append("")
     lines.append("REJECTED (MALFORMED) LINES")
     lines.append("  firewall.log: " + str(len(rejected_fw)))
