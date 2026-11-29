@@ -123,13 +123,39 @@ def analyse_auth(records):
 
 # Counts blocked and failed events for each IP in suspicious_ips.txt
 
+
 def correlate(firewall_records, auth_records, suspicious_ips):
     rows = []
+
     for ip in sorted(suspicious_ips):
-        blocked = sum(1 for r in firewall_records if r["src"] == ip and r["action"] == "BLOCKED")
-        failed = sum(1 for r in auth_records if r["src"] == ip and r["event"] == "LOGIN_FAILED")
-        rows.append({"ip": ip, "blocked_events": blocked, "failed_logins": failed})
+        blocked = sum(
+            1 for r in firewall_records
+            if r["src"] == ip and r["action"] == "BLOCKED"
+        )
+
+        failed = sum(
+            1 for r in auth_records
+            if r["src"] == ip and r["event"] == "LOGIN_FAILED"
+        )
+
+        if blocked > 0 and failed > 0:
+            activity = "BOTH FIREWALL AND AUTHENTICATION"
+        elif blocked > 0:
+            activity = "FIREWALL ACTIVITY ONLY"
+        elif failed > 0:
+            activity = "AUTHENTICATION ACTIVITY ONLY"
+        else:
+            activity = "NO MATCHING ACTIVITY"
+
+        rows.append({
+            "ip": ip,
+            "blocked_events": blocked,
+            "failed_logins": failed,
+            "activity": activity
+        })
+
     return rows
+
 
 
 # Builds the text summary shown on screen and saved to summary.txt
